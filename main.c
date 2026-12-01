@@ -2,6 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include "BIOS.h"
 
 #define FLAG_S  0x80
 #define FLAG_Z  0x40
@@ -52,6 +55,7 @@ uint8_t flags = 0x02;
 int int_enable = 0;
 
 // IO vars
+
 
 // Unhandled
 uint8_t port_in(uint8_t port) {
@@ -521,13 +525,38 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Usage: %s program.com [load_address_hex]\n", argv[0]);
         return 1;
     }
-    uint16_t load_addr = (argc >= 3) ? (uint16_t)strtoul(argv[2], NULL, 16) : 0x0100;
+
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL could not initialize! SDL Error: %s\n", SDL_GetError());
+        return 1;
+    }
+
+    SDL_Window *window = SDL_CreateWindow("Computer", 640, 480, SDL_WINDOW_RESIZABLE);
+
+    if (!window) {
+        printf("Window could not be created! SDL Error: %s\n", SDL_GetError());
+        return 1;
+    }
+
+    SDL_Event event;
+
+
+    uint16_t load_addr = argc >= 3 ? (uint16_t)strtoul(argv[2], NULL, 16) : 0x0100;
 
     memory[0] = 0x76;
     if (!load_program(argv[1], load_addr)) return 1;
 
-    while (step()) {}
+    while (step()) {
+        if (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) {
+                break;
+            }
+        }
+    }
 
     printf("\nHalted at PC=%04X after %d cycles\n", PC, cycle_counter);
+
+    SDL_DestroyWindow(window);
+    SDL_Quit();
     return 0;
 }
