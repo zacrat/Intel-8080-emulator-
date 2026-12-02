@@ -4,7 +4,6 @@
 #include <string.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
-#include "BIOS.h"
 
 #define FLAG_S  0x80
 #define FLAG_Z  0x40
