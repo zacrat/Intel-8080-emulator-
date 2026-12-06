@@ -3,8 +3,7 @@ project(8080Emulator C)
 
 set(CMAKE_C_STANDARD 11)
 
-add_executable(8080Emulator main.c
-        main.c)
+add_executable(8080Emulator main.c BIOS.c)
 
 add_subdirectory(vendored/SDL EXCLUDE_FROM_ALL)
 target_link_libraries(8080Emulator PRIVATE SDL3::SDL3)
